@@ -186,18 +186,3 @@ class Interfaz: #organizo la pantalla mediante class
 
             texto = self.fuente_media.render(mensaje, True, color_mensaje)
             ventana.blit(texto, texto.get_rect(center=(440, 340)))
-            
-
-
-
-
-
-
-
-
-
-                
-
-
-
-

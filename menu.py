@@ -89,7 +89,3 @@ class Menu:
 
             ayuda = self.fuente_chica.render("ARRIBA/ABAJO: canción   IZQUIERDA/DERECHA: género   ENTER: elegir", True, BLANCO)
             ventana.blit(ayuda, ayuda.get_rect(center=(600, 550)))
-
-
-
-
