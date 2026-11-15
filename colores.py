@@ -9,7 +9,7 @@ GRIS = (210, 210, 230)
 #aca solo tengo los colores que voy a usar para las pantallas, lo separo en otro archivo porque voy a tener multiples archivos para las pantallas y es mas facil que todo este en uno
 
 #basicamente me sirve para la estetica de las pantallas
-def cargar_fondo() -> pygame.Surface:
+def cargar_fondo():
     """carga la foto de fondo y la adapta al tamaño de la pantalla que vamos a utilizar."""
     fondo = pygame.image.load("imagenes/fondo.jpg").convert()
     fondo = pygame.transform.scale(fondo, (1200, 650))
