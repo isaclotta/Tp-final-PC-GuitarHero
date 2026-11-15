@@ -26,8 +26,8 @@ class Interfaz: #organizo la pantalla mediante class
     def __init__(self):
     
         self.colores = [VERDE, ROJO, AMARILLO, AZUL, NARANJA] # Colores de los 5 carriles
-     
-        # Fuentes
+    
+        # los fonts
         self.fuente_titulo = pygame.font.Font(None, 56)  #puse mas o menos el tamaño que quiero 
         self.fuente_grande = pygame.font.Font(None, 48) # el none es para la fuente x defecto 
         self.fuente_media = pygame.font.Font(None, 34)
@@ -53,24 +53,24 @@ class Interfaz: #organizo la pantalla mediante class
         self.panel_ancho = 290
         self.panel_alto = 590
 
-    def _x_izquierdo(self, y: float) -> float:
+    def x_izquierdo(self, y: float) -> float:
         """calcula el borde izquierdo de la pista a una altura dada."""
         proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
         return self.x_izq_arriba + (self.x_izq_abajo - self.x_izq_arriba) * proporcion # Cuando proporcion vale 0, devuelve 250, la posición superior. Cuando vale 1, devuelve 120, la posición inferior.
-    def _x_derecho(self, y: float) -> float:
+    def x_derecho(self, y: float) -> float:
         """calcula el borde derecho de la pista a una altura dada."""
         proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
         return self.x_der_arriba + (self.x_der_abajo - self.x_der_arriba) * proporcion
-    def _x_centro_carril(self, carril: int, y: float) -> float:
+    def x_centro_carril(self, carril: int, y: float) -> float:
         """calcula el centro de uno de los cinco carriles, nos ayuda a que queden centradas las notas y los botones"""
-        x_izq = self._x_izquierdo(y)
-        x_der = self._x_derecho(y)
+        x_izq = self.x_izquierdo(y)
+        x_der = self.x_derecho(y)
         ancho_carril = (x_der - x_izq) / 5 # cuanto mide el carril 
         return x_izq + ancho_carril * (carril + 0.5) # el 0.5 nos lleva a la mitad del carril 
-    def _dibujar_fondo(self, ventana: pygame.Surface) -> None:
+    def dibujar_fondo(self, ventana) -> None:
         """Dibuja la imagen de fondo del videojuego."""
         ventana.blit(self.fondo, (0, 0)) #asi tenemos la imagen como fondo 
-    def _dibujar_pista(self, ventana: pygame.Surface) -> None:
+    def dibujar_pista(self, ventana) -> None:
         """crear la pista y su perspectiva, la linea de golpe, etc."""
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_izq_arriba, self.y_arriba), (self.x_izq_abajo, self.y_abajo), 3) #el borde izquierdo
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_der_arriba, self.y_arriba), (self.x_der_abajo, self.y_abajo), 3) #el borde derecho
@@ -81,13 +81,13 @@ class Interfaz: #organizo la pantalla mediante class
            x2 = self.x_izq_abajo + (self.x_der_abajo - self.x_izq_abajo) * i / 5
            pygame.draw.line(ventana, LINEA_CARRIL,(int(x1), self.y_arriba), (int(x2), self.y_abajo), 1) 
         # el momento que la nota llega a los botones
-        pygame.draw.line(ventana, BLANCO,(int(self._x_izquierdo(self.y_golpe)), self.y_golpe),(int(self._x_derecho(self.y_golpe)), self.y_golpe), 3)
+        pygame.draw.line(ventana, BLANCO,(int(self.x_izquierdo(self.y_golpe)), self.y_golpe),(int(self.x_derecho(self.y_golpe)), self.y_golpe), 3)
         #ahora armo los botones. 
-    def _dibujar_botones(self, ventana: pygame.Surface, teclas: list[bool]) -> None: #chequear lo de bool 
+    def dibujar_botones(self, ventana, teclas: list) -> None: 
         """Dibuja los botones A-S-D-F-G y marca los que están apretados."""
         letras = ["A", "S", "D", "F", "G"] #las teclas de cada boton 
         for i in range(5):
-            x = int(self._x_centro_carril(i, self.y_golpe))
+            x = int(self.x_centro_carril(i, self.y_golpe))
             color = self.colores[i] #buscamos el color en la lista previamente hecha "i" indica posicion 
             centro = (x, self.y_golpe) #aca es donde se va a dibujar el boton, osea la posicion donde lo vamos a dibujar 
         pygame.draw.circle(ventana, color, centro, 25, 4) #25 es radio, 4 es grosor (no es completamente relleno el circulo)
@@ -96,17 +96,17 @@ class Interfaz: #organizo la pantalla mediante class
            pygame.draw.circle(ventana, BLANCO, centro, 30, 3)
         letra = self.fuente_chica.render(letras[i], True, BLANCO) #render convierte el texto en una imagen
         ventana.blit(letra, letra.get_rect(center=(x, self.y_golpe + 45))) #el +45 es para colocar la letra abajo del boton 
-    def _dibujar_notas(self, ventana: pygame.Surface, notas: list) -> None:
+    def dibujar_notas(self, ventana, notas: list) -> None:
         """Dibuja las notas recibidas, sin decidir si fueron acertadas."""
         for carril, y in notas:
             if 0 <= carril < 5 and self.y_arriba <= y <= self.y_abajo: #comprobamos que la nota se puede dibujar 
-                x = int(self._x_centro_carril(carril, y)) #posicion horizontal de nota, asi queda centrada
+                x = int(self.x_centro_carril(carril, y)) #posicion horizontal de nota, asi queda centrada
                 proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
                 radio = int(10 + 14 * proporcion) 
                 # calcula cuánto avanzó la nota desde la parte superior hasta la inferior de la pista, y calcula su radio.
                 pygame.draw.circle(ventana, self.colores[carril], (x, int(y)), radio)
                 pygame.draw.circle(ventana, BLANCO, (x, int(y)), radio, 2) #para resaltar 
-    def _dibujar_panel(self, ventana: pygame.Surface, cancion: str, dificultad: str, puntaje: int, record: int, combo: int, energia: float, tiempo_actual: str, tiempo_total: str) -> None:
+    def dibujar_panel(self, ventana, cancion: str, dificultad: str, puntaje: int, record: int, combo: int, energia: float, multiplicador: int, tiempo_restante: str) -> None:
         """Muestra la canción, dificultad, puntaje, récord, combo, energía y tiempo."""
         pygame.draw.rect(ventana, PANEL,(self.panel_x, self.panel_y, self.panel_ancho, self.panel_alto))
         pygame.draw.rect(ventana, LINEA_CARRIL, (self.panel_x, self.panel_y, self.panel_ancho, self.panel_alto), 2) #misma posicion pero solo el borde (por cuestiones esteticas)
@@ -132,6 +132,9 @@ class Interfaz: #organizo la pantalla mediante class
         texto_combo = self.fuente_media.render(f"COMBO: {combo}", True, BLANCO) #texto del combo con el valor recibido 
         ventana.blit(texto_combo, texto_combo.get_rect(center=(self.panel_x + 145, 330)))
 
+        texto_multi = self.fuente_chica.render(f"MULTIPLICADOR: x{multiplicador}", True, AMARILLO)
+        ventana.blit(texto_multi, texto_multi.get_rect(center=(self.panel_x + 145, 355)))
+
         #ahora para la barra de energia
         texto = self.fuente_media.render("ENERGÍA", True, BLANCO)
         ventana.blit(texto, texto.get_rect(center=(self.panel_x + 145, 390)))
@@ -148,26 +151,24 @@ class Interfaz: #organizo la pantalla mediante class
             color_energia = AMARILLO
         else:
             color_energia = VERDE
-
         energia_visible = max(0, min(100, energia))# tiene que ser entre 0 y 100
         ancho_lleno = int(barra_ancho * energia_visible / 100) #calculo de cuantos pixeles debe ocupar la parte llena 
         pygame.draw.rect(ventana, color_energia, (barra_x, barra_y, ancho_lleno, barra_alto)) #dibujo de la energia 
         pygame.draw.rect(ventana, ENERGIA_BORDE, (barra_x, barra_y, barra_ancho, barra_alto), 2) #borde de la energia 
         #tiempo de cancion 
-        texto = self.fuente_media.render(
-        f"{tiempo_actual} / {tiempo_total}", True, BLANCO)
+        texto = self.fuente_media.render(f"tiempo restante : {tiempo_restante}", True, BLANCO)
         ventana.blit(texto, texto.get_rect(center=(self.panel_x + 145, 560)))
 
     # junto todos los dibujos en una sola funcion 
-    def dibujar(self, ventana: pygame.Surface, notas: list, puntaje: int, combo: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int,
-                tiempo_actual: str, tiempo_total: str, mensaje: str = "") -> None:
+    def dibujar(self, ventana, notas: list, puntaje: int, combo: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int,
+                tiempo_restante: str, mensaje: str = "") -> None:
         """Dibuja todos los elementos visuales de la partida con los datos recibidos"""
         #llamo a todas las funciones 
-        self._dibujar_fondo(ventana)
-        self._dibujar_pista(ventana)
-        self._dibujar_notas(ventana, notas)
-        self._dibujar_botones(ventana, teclas)
-        self._dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, tiempo_actual, tiempo_total)
+        self.dibujar_fondo(ventana)
+        self.dibujar_pista(ventana)
+        self.dibujar_notas(ventana, notas)
+        self.dibujar_botones(ventana, teclas)
+        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, tiempo_restante)
         
         if mensaje != "":
             if mensaje == "PERFECTO":
