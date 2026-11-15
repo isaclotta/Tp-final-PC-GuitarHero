@@ -19,7 +19,7 @@ NARANJA = (255, 150, 50)
 TEXTO_OSCURO = (30, 30, 30) #color texto cuaando es claro el fondo
 ENERGIA_BORDE = (190, 190, 220) #color del borde de la barra de "energia"
 ENERGIA_FONDO = (60, 60, 90) # color de la barra cuando esta vacia 
-PERFECTO = (90, 220, 90) # color del texto cuando es "perfecto" la jugada del usuario 
+PERFECTO = (90, 220, 90) # color del texto cuando es "perfecto" la jugada del usuario, quiero que haga stand out 
 
 class Interfaz: #organizo la pantalla mediante class
     """ dibuja la pista, las notas y la información de la partida."""
