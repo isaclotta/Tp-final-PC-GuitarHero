@@ -17,14 +17,14 @@ class Menu:
         self.indice_cancion = 0
         self.cancion_elegida = None #pongo como none porque todavia no se eligio la cancion 
 
-        def buscar_canciones(self) -> None:
-            """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
-            carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
-            self.generos = []
-            sueltas = []
-            if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
-                nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
-                nombres.sort() #asi estan en orden alfabetico 
+    def buscar_canciones(self) -> None:
+        """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
+        carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
+        self.generos = []
+        sueltas = []
+        if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
+            nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
+            nombres.sort() #asi estan en orden alfabetico 
             for nombre in nombres:
                 ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
                 if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
@@ -43,49 +43,49 @@ class Menu:
                 self.generos.append(("Sin género", sueltas))
     
         self.buscar_canciones() #llena de lista de generos llamando la funcion que acabo de definir 
-        def manejar_evento(self, evento) -> None:
-            """Cambia de género o canción, y elige con enter el usuario."""
-            if evento.type == pygame.KEYDOWN and len(self.generos) > 0: #si se acaba de apretar una tecla y si hay al menos un genero de canciones
-                if evento.key == pygame.K_LEFT: #si presiono la flecha izquierda 
-                    self.indice_genero = (self.indice_genero - 1) % len(self.generos) # esto me parece que resulta, osea me manda a otro genero si presiono la flecha porque le cambia el numero de indice, resto porque la izquierda va para atras
-                    self.indice_cancion = 0
-                elif evento.key == pygame.K_RIGHT:
-                    self.indice_genero = (self.indice_genero + 1) % len(self.generos) #+ porque con la derecha va avanzando 
-                    self.indice_cancion = 0 #por las, se empieza con la primera cancion 
-                else:
-                    canciones = self.generos[self.indice_genero][1] #porque es una lista de tuplas, donde em 0 esta el genero y 1 las canciones de ese genero 
-                    if evento.key == pygame.K_UP: #si presiono arriba
-                        self.indice_cancion = (self.indice_cancion - 1) % len(canciones) #vamos a la cancion anterior 
-                    elif evento.key == pygame.K_DOWN: #si presiono abajo 
-                        self.indice_cancion = (self.indice_cancion + 1) % len(canciones) #vamos a la siguiente cancion 
-                    elif evento.key == pygame.K_RETURN: #si presiono enter 
-                        self.cancion_elegida = canciones[self.indice_cancion] #se guarda la cancion 
-
-        def dibujar(self, ventana) -> None:
-            """muestra el fondo, el género y la canción seleccionada, es la pantalla lista"""
-            ventana.blit(self.fondo, (0, 0)) #coloca el fondo que elegi 
-            pygame.draw.rect(ventana, PANEL, (170, 55, 860, 540)) #en el rectangulo oscuro 
-            pygame.draw.rect(ventana, VIOLETA, (170, 55, 860, 540), 3) # rectangulo violeta en mismas cordeenadas pero con borde con grosor 3 
-            titulo = self.fuente_titulo.render("GUITAR HERO", True, BLANCO) 
-            ventana.blit(titulo, titulo.get_rect(center=(600, 105))) #para que el titulo este en el centro 
-            if len(self.generos) == 0:
-                aviso = self.fuente.render("No hay canciones WAV en canciones", True, AMARILLO)
-                ventana.blit(aviso, aviso.get_rect(center=(600, 320)))
+    def manejar_evento(self, evento) -> None:
+        """Cambia de género o canción, y elige con enter el usuario."""
+        if evento.type == pygame.KEYDOWN and len(self.generos) > 0: #si se acaba de apretar una tecla y si hay al menos un genero de canciones
+            if evento.key == pygame.K_LEFT: #si presiono la flecha izquierda 
+                self.indice_genero = (self.indice_genero - 1) % len(self.generos) # esto me parece que resulta, osea me manda a otro genero si presiono la flecha porque le cambia el numero de indice, resto porque la izquierda va para atras
+                self.indice_cancion = 0
+            elif evento.key == pygame.K_RIGHT:
+                self.indice_genero = (self.indice_genero + 1) % len(self.generos) #+ porque con la derecha va avanzando 
+                self.indice_cancion = 0 #por las, se empieza con la primera cancion 
             else:
-                genero, canciones = self.generos[self.indice_genero]
-                texto = self.fuente.render("<  " + genero + "  >", True, AMARILLO)
-                ventana.blit(texto, texto.get_rect(center=(600, 180)))
-                for i in range(len(canciones)):
-                    if abs(i - self.indice_cancion) <= 3: # no entran todas las canciones si hay 40, por eso pongo esto 
-                        y = 310 + (i - self.indice_cancion) * 49 # 310 es la alturs de las canciones y 49 el espacio entre ellas 
-                        nombre = os.path.basename(canciones[i]) # asi muestra el nombre de la cancion 
-                    if i == self.indice_cancion:
-                        pygame.draw.rect(ventana, VIOLETA, (285, y - 18, 630, 40))
-                        color = BLANCO
-                    else:
-                        color = GRIS
-                    texto = self.fuente.render(nombre, True, color)
-                    ventana.blit(texto, texto.get_rect(center=(600, y)))
+                canciones = self.generos[self.indice_genero][1] #porque es una lista de tuplas, donde em 0 esta el genero y 1 las canciones de ese genero 
+                if evento.key == pygame.K_UP: #si presiono arriba
+                    self.indice_cancion = (self.indice_cancion - 1) % len(canciones) #vamos a la cancion anterior 
+                elif evento.key == pygame.K_DOWN: #si presiono abajo 
+                    self.indice_cancion = (self.indice_cancion + 1) % len(canciones) #vamos a la siguiente cancion 
+                elif evento.key == pygame.K_RETURN: #si presiono enter 
+                    self.cancion_elegida = canciones[self.indice_cancion] #se guarda la cancion 
 
-            ayuda = self.fuente_chica.render("ARRIBA/ABAJO: canción   IZQUIERDA/DERECHA: género   ENTER: elegir", True, BLANCO)
-            ventana.blit(ayuda, ayuda.get_rect(center=(600, 550)))
+    def dibujar(self, ventana) -> None:
+        """muestra el fondo, el género y la canción seleccionada, es la pantalla lista"""
+        ventana.blit(self.fondo, (0, 0)) #coloca el fondo que elegi 
+        pygame.draw.rect(ventana, PANEL, (170, 55, 860, 540)) #en el rectangulo oscuro 
+        pygame.draw.rect(ventana, VIOLETA, (170, 55, 860, 540), 3) # rectangulo violeta en mismas cordeenadas pero con borde con grosor 3 
+        titulo = self.fuente_titulo.render("GUITAR HERO", True, BLANCO) 
+        ventana.blit(titulo, titulo.get_rect(center=(600, 105))) #para que el titulo este en el centro 
+        if len(self.generos) == 0:
+            aviso = self.fuente.render("No hay canciones WAV en canciones", True, AMARILLO)
+            ventana.blit(aviso, aviso.get_rect(center=(600, 320)))
+        else:
+            genero, canciones = self.generos[self.indice_genero]
+            texto = self.fuente.render("<  " + genero + "  >", True, AMARILLO)
+            ventana.blit(texto, texto.get_rect(center=(600, 180)))
+            for i in range(len(canciones)):
+                if abs(i - self.indice_cancion) <= 3: # no entran todas las canciones si hay 40, por eso pongo esto 
+                    y = 310 + (i - self.indice_cancion) * 49 # 310 es la alturs de las canciones y 49 el espacio entre ellas 
+                    nombre = os.path.basename(canciones[i]) # asi muestra el nombre de la cancion 
+                if i == self.indice_cancion:
+                    pygame.draw.rect(ventana, VIOLETA, (285, y - 18, 630, 40))
+                    color = BLANCO
+                else:
+                    color = GRIS
+                texto = self.fuente.render(nombre, True, color)
+                ventana.blit(texto, texto.get_rect(center=(600, y)))
+
+        ayuda = self.fuente_chica.render("ARRIBA/ABAJO: canción   IZQUIERDA/DERECHA: género   ENTER: elegir", True, BLANCO)
+        ventana.blit(ayuda, ayuda.get_rect(center=(600, 550)))
