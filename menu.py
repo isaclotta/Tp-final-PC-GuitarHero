@@ -17,14 +17,14 @@ class Menu:
         self.indice_cancion = 0
         self.cancion_elegida = None #pongo como none porque todavia no se eligio la cancion 
 
-    def buscar_canciones(self) -> None:
-        """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
-        carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
-        self.generos = []
-        sueltas = []
-        if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
-            nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
-            nombres.sort() #asi estan en orden alfabetico 
+        def buscar_canciones(self) -> None:
+            """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
+            carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
+            self.generos = []
+            sueltas = []
+            if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
+                nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
+                nombres.sort() #asi estan en orden alfabetico 
             for nombre in nombres:
                 ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
                 if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
@@ -36,7 +36,6 @@ class Menu:
                             canciones.append(os.path.join(ruta, archivo))
                     if len(canciones) > 0: #comprobar que hay al menos UNA canciones asi no esta vacio 
                         self.generos.append((nombre, canciones)) # a la lista de gneneros le agrego la tupla con el nombre y las canciones
-                
                 elif nombre[-4:].lower() == ".wav": #esto es despues de verificar los que eran carpeta, esto es tipo "si no era carpeta pero tiene wav" -> cancion suelta
                     sueltas.append(ruta)
             if len(sueltas) > 0:
@@ -69,19 +68,19 @@ class Menu:
         titulo = self.fuente_titulo.render("GUITAR HERO", True, BLANCO) 
         ventana.blit(titulo, titulo.get_rect(center=(600, 105))) #para que el titulo este en el centro 
         if len(self.generos) == 0:
-            aviso = self.fuente.render("No hay canciones WAV en canciones", True, AMARILLO)
+            aviso = self.fuente_media.render("No hay canciones WAV en canciones", True, AMARILLO)
             ventana.blit(aviso, aviso.get_rect(center=(600, 320)))
         else:
             genero, canciones = self.generos[self.indice_genero]
-            texto = self.fuente.render("<  " + genero + "  >", True, AMARILLO)
+            texto = self.fuente_media.render("<  " + genero + "  >", True, AMARILLO)
             ventana.blit(texto, texto.get_rect(center=(600, 180)))
             for i in range(len(canciones)):
                 if abs(i - self.indice_cancion) <= 3: # no entran todas las canciones si hay 40, por eso pongo esto 
                     y = 310 + (i - self.indice_cancion) * 49 # 310 es la alturs de las canciones y 49 el espacio entre ellas 
                     nombre = os.path.basename(canciones[i]) # asi muestra el nombre de la cancion 
-                if i == self.indice_cancion:
-                    pygame.draw.rect(ventana, VIOLETA, (285, y - 18, 630, 40))
-                    color = BLANCO
+                    if i == self.indice_cancion:
+                        pygame.draw.rect(ventana, VIOLETA, (285, y - 18, 630, 40))
+                        color = BLANCO
                 else:
                     color = GRIS
                 texto = self.fuente.render(nombre, True, color)
