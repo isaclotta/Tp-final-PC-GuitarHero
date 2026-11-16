@@ -23,7 +23,7 @@ class Interfaz: #organizo la pantalla mediante class
     def __init__(self):
     
         self.colores = [VERDE, ROJO, AMARILLO, AZUL, NARANJA] # Colores de los 5 carriles
-    
+        self.cantidad_carriles = 5
         # los fonts
         self.fuente_titulo = pygame.font.Font(None, 56)  #puse mas o menos el tamaño que quiero 
         self.fuente_grande = pygame.font.Font(None, 48) # el none es para la fuente x defecto 
