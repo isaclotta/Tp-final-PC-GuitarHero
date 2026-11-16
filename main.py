@@ -1,6 +1,10 @@
 
 import pygame
 import wave
+from pathlib import Path
+from textwrap import wrap
+from archivos import cargar_o_generar
+from dificultades import generar_dificultades
 from colores import cargar_fondo
 from menu import Menu
 from seleccion_dificultad import select_dificultad
@@ -13,6 +17,30 @@ from sonido import reproducir_cancion
 from sonido import pausar_cancion
 from sonido import continuar_cancion
 from sonido import detener_cancion
+
+
+def preparar_nivel(ventana, generacion, ruta_cancion, dificultad):
+    """Carga o genera el experto y obtiene las notas de la dificultad elegida."""
+    ruta_chart = Path("charts") / f"{Path(ruta_cancion).stem}.txt"
+    if not ruta_chart.exists():
+        generacion.dibujar(ventana)
+        pygame.display.flip() #el aviso tiene que verse antes de llamar a la red
+    beats, notas_experto = cargar_o_generar(ruta_cancion)
+    if dificultad.lower() == "experto":
+        return notas_experto
+    niveles = generar_dificultades(beats, notas_experto)
+    return niveles[dificultad.lower()]
+
+
+def calcular_notas_visibles(notas_nivel, tiempo_cancion, interfaz):
+    """Adapta las tuplas del nivel a (carril, y), el formato de la interfaz."""
+    visibles = []
+    for tiempo, carril, _ in notas_nivel:
+        progreso = 1 - (tiempo - tiempo_cancion) / 1.5
+        y = interfaz.y_arriba + progreso * (interfaz.y_golpe - interfaz.y_arriba)
+        if interfaz.y_arriba <= y <= interfaz.y_abajo:
+            visibles.append((carril, y))
+    return visibles
 
 
 def main() -> None:
@@ -43,6 +71,7 @@ def main() -> None:
     tiempo_transcurrido = 0.0
     tiempo_restante = "00:00"
 
+    notas_nivel = []
     notas_visibles = []
     puntaje = 0
     combo = 0
@@ -50,6 +79,8 @@ def main() -> None:
     energia = 50
     record = 0
     fuente = pygame.font.Font(None, 36)
+    fuente_error = pygame.font.Font(None, 24)
+    mensaje_error = ""
     corriendo = True
     while corriendo:
         dt = reloj.tick(60) / 1000
@@ -77,6 +108,7 @@ def main() -> None:
         if pantalla == "menu":
             if menu.cancion_elegida is not None:
                 cancion = menu.cancion_elegida
+                mensaje_error = ""
                 seleccion = select_dificultad(fondo, cancion, records)
                 pantalla = "dificultad"
         # SELECCION DE DIFICULTAD
@@ -86,6 +118,17 @@ def main() -> None:
                 pantalla = "menu"
             elif seleccion.dificultad_elegida is not None:
                 dificultad = seleccion.dificultad_elegida
+                try:
+                    with wave.open(cancion, "rb") as audio:
+                        duracion = audio.getnframes() / audio.getframerate()
+                    notas_nivel = preparar_nivel(ventana, generacion, cancion, dificultad)
+                except Exception as error:
+                    mensaje_error = f"No se pudo preparar el nivel: {error}"
+                    menu.cancion_elegida = None
+                    pantalla = "menu"
+                    reloj.tick(60) #descarto el tiempo que llevó la generación fallida
+                    continue
+                reloj.tick(60) #la generación no debe consumir la cuenta regresiva
                 partida = Partida(fondo, interfaz)
                 musica_iniciada = False
                 tiempo_transcurrido = 0.0
@@ -111,9 +154,6 @@ def main() -> None:
                     reproducir_cancion(cancion)
                     musica_iniciada = True
                     partida.lista_para_empezar = False
-                    with wave.open(cancion, "rb") as audio: 
-                        #esto creo que es asi 
-                        duracion = audio.getnframes() / audio.getframerate()
                     tiempo_transcurrido = 0.0
                 # ACTUALIZAR TIEMPO RESTANTE
                 elif musica_iniciada:
@@ -128,6 +168,7 @@ def main() -> None:
                         pantalla = "fin"
                 # ENVIAR DATOS A LA INTERFAZ
                 if pantalla == "partida" and partida.cuenta_regresiva == 0:
+                    notas_visibles = calcular_notas_visibles(notas_nivel, tiempo_transcurrido, interfaz)
                     teclas = pygame.key.get_pressed()
                     botones = [teclas[pygame.K_a],
                                teclas[pygame.K_s],
@@ -166,6 +207,11 @@ def main() -> None:
         # DIBUJAR PANTALLAS
         if pantalla == "menu":
             menu.dibujar(ventana)
+            if mensaje_error:
+                pygame.draw.rect(ventana, (18, 12, 45), (20, 570, 1160, 75))
+                for i, linea in enumerate(wrap(mensaje_error, width=100)[:3]):
+                    texto_error = fuente_error.render(linea, True, (255, 180, 180))
+                    ventana.blit(texto_error, (30, 575 + i * 22))
         elif pantalla == "dificultad":
             seleccion.dibujar(ventana)
         elif pantalla == "generacion":
