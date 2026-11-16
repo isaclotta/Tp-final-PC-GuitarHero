@@ -1,7 +1,4 @@
 import pygame
-
-pygame.init() #iniciar el pygame
-
 # defino los colores, medio a ojo dependiendo del rgb, algunos colores los saque de la presentacion de pygame 
 FONDO_ARRIBA = (25, 10, 70)
 FONDO_ABAJO = (45, 10, 55)
@@ -90,12 +87,12 @@ class Interfaz: #organizo la pantalla mediante class
             x = int(self.x_centro_carril(i, self.y_golpe))
             color = self.colores[i] #buscamos el color en la lista previamente hecha "i" indica posicion 
             centro = (x, self.y_golpe) #aca es donde se va a dibujar el boton, osea la posicion donde lo vamos a dibujar 
-        pygame.draw.circle(ventana, color, centro, 25, 4) #25 es radio, 4 es grosor (no es completamente relleno el circulo)
-        if teclas[i]: #si esta presionada la tecla... 
-           pygame.draw.circle(ventana, color, centro, 21)
-           pygame.draw.circle(ventana, BLANCO, centro, 30, 3)
-        letra = self.fuente_chica.render(letras[i], True, BLANCO) #render convierte el texto en una imagen
-        ventana.blit(letra, letra.get_rect(center=(x, self.y_golpe + 45))) #el +45 es para colocar la letra abajo del boton 
+            pygame.draw.circle(ventana, color, centro, 25, 4) #25 es radio, 4 es grosor (no es completamente relleno el circulo)
+            if teclas[i]: #si esta presionada la tecla... 
+                pygame.draw.circle(ventana, color, centro, 21)
+                pygame.draw.circle(ventana, BLANCO, centro, 30, 3)
+            letra = self.fuente_chica.render(letras[i], True, BLANCO) #render convierte el texto en una imagen
+            ventana.blit(letra, letra.get_rect(center=(x, self.y_golpe + 45))) #el +45 es para colocar la letra abajo del boton 
     def dibujar_notas(self, ventana, notas: list) -> None:
         """Dibuja las notas recibidas, sin decidir si fueron acertadas."""
         for carril, y in notas:
@@ -160,7 +157,7 @@ class Interfaz: #organizo la pantalla mediante class
         ventana.blit(texto, texto.get_rect(center=(self.panel_x + 145, 560)))
 
     # junto todos los dibujos en una sola funcion 
-    def dibujar(self, ventana, notas: list, puntaje: int, combo: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int,
+    def dibujar(self, ventana, notas: list, puntaje: int, combo: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int, multiplicador: int,
                 tiempo_restante: str, mensaje: str = "") -> None:
         """Dibuja todos los elementos visuales de la partida con los datos recibidos"""
         #llamo a todas las funciones 
@@ -168,7 +165,7 @@ class Interfaz: #organizo la pantalla mediante class
         self.dibujar_pista(ventana)
         self.dibujar_notas(ventana, notas)
         self.dibujar_botones(ventana, teclas)
-        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, tiempo_restante)
+        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, multiplicador, energia, tiempo_restante)
         
         if mensaje != "":
             if mensaje == "PERFECTO":
