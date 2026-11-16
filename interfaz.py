@@ -73,7 +73,7 @@ class Interfaz: #organizo la pantalla mediante class
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_der_arriba, self.y_arriba), (self.x_der_abajo, self.y_abajo), 3) #el borde derecho
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_izq_arriba, self.y_arriba), (self.x_der_arriba, self.y_arriba), 3) #borde superior 
         # las cuatro lineas para separar los 5 carriles; 
-        for i in range(1, 5):
+        for i in range(1, self.cantidad_carriles):
            x1 = self.x_izq_arriba + (self.x_der_arriba - self.x_izq_arriba) * i / 5
            x2 = self.x_izq_abajo + (self.x_der_abajo - self.x_izq_abajo) * i / 5
            pygame.draw.line(ventana, LINEA_CARRIL,(int(x1), self.y_arriba), (int(x2), self.y_abajo), 1) 
@@ -161,19 +161,20 @@ class Interfaz: #organizo la pantalla mediante class
                 tiempo_restante: str, mensaje: str = "") -> None:
         """Dibuja todos los elementos visuales de la partida con los datos recibidos"""
         #llamo a todas las funciones 
-        self.dibujar_fondo(ventana)
-        self.dibujar_pista(ventana)
-        self.dibujar_notas(ventana, notas)
-        self.dibujar_botones(ventana, teclas)
-        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, multiplicador, tiempo_restante)
-
+# los carriles 
         if dificultad == "FACIL":
             self.cantidad_carriles = 3
         elif dificultad == "MEDIO":
             self.cantidad_carriles = 4
         else:
             self.cantidad_carriles = 5
-            
+
+        self.dibujar_fondo(ventana)
+        self.dibujar_pista(ventana)
+        self.dibujar_notas(ventana, notas)
+        self.dibujar_botones(ventana, teclas)
+        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, multiplicador, tiempo_restante)
+
         if mensaje != "":
             if mensaje == "PERFECTO":
                 color_mensaje = VERDE
