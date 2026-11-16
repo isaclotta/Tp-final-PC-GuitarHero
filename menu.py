@@ -16,32 +16,31 @@ class Menu:
         self.indice_genero = 0 #que se elige de genero, como default es la primera 
         self.indice_cancion = 0
         self.cancion_elegida = None #pongo como none porque todavia no se eligio la cancion 
-
-        def buscar_canciones(self) -> None:
-            """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
-            carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
-            self.generos = []
-            sueltas = []
-            if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
-                nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
-                nombres.sort() #asi estan en orden alfabetico 
-            for nombre in nombres:
-                ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
-                if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
-                    canciones = [] #aca guardo todas las canciones de ese genero 
-                    archivos = os.listdir(ruta)
-                    archivos.sort()
-                    for archivo in archivos:
-                        if archivo[-4:].lower() == ".wav": #uso para que confirmaar que es .wav
-                            canciones.append(os.path.join(ruta, archivo))
+        self.buscar_canciones() #llena de lista de generos llamando la funcion que defino abajo 
+    def buscar_canciones(self) -> None:
+        """agrupa las canciones WAV por carpeta y las sin género, me sirve para guardar luego la agrupacion"""
+        carpeta = "canciones" #aca van a estar todas las canciones, es el nombre de la carpeta que los contiene 
+        self.generos = []
+        sueltas = []
+        if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
+            nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
+            nombres.sort() #asi estan en orden alfabetico 
+        for nombre in nombres:
+            ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
+            if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
+                canciones = [] #aca guardo todas las canciones de ese genero 
+                archivos = os.listdir(ruta)
+                archivos.sort()
+                for archivo in archivos:
+                    if archivo[-4:].lower() == ".wav": #uso para que confirmaar que es .wav
+                        canciones.append(os.path.join(ruta, archivo))
                     if len(canciones) > 0: #comprobar que hay al menos UNA canciones asi no esta vacio 
                         self.generos.append((nombre, canciones)) # a la lista de gneneros le agrego la tupla con el nombre y las canciones
-                elif nombre[-4:].lower() == ".wav": #esto es despues de verificar los que eran carpeta, esto es tipo "si no era carpeta pero tiene wav" -> cancion suelta
-                    sueltas.append(ruta)
-            if len(sueltas) > 0:
-                self.generos.append(("Sin género", sueltas))
+            elif nombre[-4:].lower() == ".wav": #esto es despues de verificar los que eran carpeta, esto es tipo "si no era carpeta pero tiene wav" -> cancion suelta
+                sueltas.append(ruta)
+        if len(sueltas) > 0:
+            self.generos.append(("Sin género", sueltas))
     
-        self.buscar_canciones() #llena de lista de generos llamando la funcion que acabo de definir 
     def manejar_evento(self, evento) -> None:
         """Cambia de género o canción, y elige con enter el usuario."""
         if evento.type == pygame.KEYDOWN and len(self.generos) > 0: #si se acaba de apretar una tecla y si hay al menos un genero de canciones
