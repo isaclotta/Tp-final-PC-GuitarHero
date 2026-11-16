@@ -25,19 +25,19 @@ class Menu:
         if os.path.isdir(carpeta): #me aseguro de la existencia de la carpeta
             nombres = os.listdir(carpeta) #uso para descubrir las canciones disponibles 
             nombres.sort() #asi estan en orden alfabetico 
-        for nombre in nombres:
-            ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
-            if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
-                canciones = [] #aca guardo todas las canciones de ese genero 
-                archivos = os.listdir(ruta)
-                archivos.sort()
-                for archivo in archivos:
-                    if archivo[-4:].lower() == ".wav": #uso para que confirmaar que es .wav
-                        canciones.append(os.path.join(ruta, archivo))
+            for nombre in nombres:
+                ruta = os.path.join(carpeta, nombre) # me quedaria algo tipo canciones/nombre que despues verifico si esta 
+                if os.path.isdir(ruta): #comprueba si la ruta es una carpeta existente 
+                    canciones = [] #aca guardo todas las canciones de ese genero 
+                    archivos = os.listdir(ruta)
+                    archivos.sort()
+                    for archivo in archivos:
+                        if archivo[-4:].lower() == ".wav": #uso para que confirmaar que es .wav
+                            canciones.append(os.path.join(ruta, archivo))
                     if len(canciones) > 0: #comprobar que hay al menos UNA canciones asi no esta vacio 
                         self.generos.append((nombre, canciones)) # a la lista de gneneros le agrego la tupla con el nombre y las canciones
-            elif nombre[-4:].lower() == ".wav": #esto es despues de verificar los que eran carpeta, esto es tipo "si no era carpeta pero tiene wav" -> cancion suelta
-                sueltas.append(ruta)
+                elif nombre[-4:].lower() == ".wav": #esto es despues de verificar los que eran carpeta, esto es tipo "si no era carpeta pero tiene wav" -> cancion suelta
+                    sueltas.append(ruta)
         if len(sueltas) > 0:
             self.generos.append(("Sin género", sueltas))
     
@@ -80,9 +80,9 @@ class Menu:
                     if i == self.indice_cancion:
                         pygame.draw.rect(ventana, VIOLETA, (285, y - 18, 630, 40))
                         color = BLANCO
-                else:
-                    color = GRIS
-                texto = self.fuente.render(nombre, True, color)
+                    else:
+                        color = GRIS
+                texto = self.fuente_media.render(nombre, True, color)
                 ventana.blit(texto, texto.get_rect(center=(600, y)))
 
         ayuda = self.fuente_chica.render("ARRIBA/ABAJO: canción   IZQUIERDA/DERECHA: género   ENTER: elegir", True, BLANCO)
