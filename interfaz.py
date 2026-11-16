@@ -83,7 +83,7 @@ class Interfaz: #organizo la pantalla mediante class
     def dibujar_botones(self, ventana, teclas: list) -> None: 
         """Dibuja los botones A-S-D-F-G y marca los que están apretados."""
         letras = ["A", "S", "D", "F", "G"] #las teclas de cada boton 
-        for i in range(5):
+        for i in range(self.cantidad_carriles):
             x = int(self.x_centro_carril(i, self.y_golpe))
             color = self.colores[i] #buscamos el color en la lista previamente hecha "i" indica posicion 
             centro = (x, self.y_golpe) #aca es donde se va a dibujar el boton, osea la posicion donde lo vamos a dibujar 
@@ -157,7 +157,7 @@ class Interfaz: #organizo la pantalla mediante class
         ventana.blit(texto, texto.get_rect(center=(self.panel_x + 145, 560)))
 
     # junto todos los dibujos en una sola funcion 
-    def dibujar(self, ventana, notas: list, puntaje: int, combo: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int, multiplicador: int,
+    def dibujar(self, ventana, notas: list, puntaje: int, combo: int, multiplicador: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int,
                 tiempo_restante: str, mensaje: str = "") -> None:
         """Dibuja todos los elementos visuales de la partida con los datos recibidos"""
         #llamo a todas las funciones 
@@ -165,7 +165,7 @@ class Interfaz: #organizo la pantalla mediante class
         self.dibujar_pista(ventana)
         self.dibujar_notas(ventana, notas)
         self.dibujar_botones(ventana, teclas)
-        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, multiplicador, energia, tiempo_restante)
+        self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, multiplicador, tiempo_restante)
         
         if mensaje != "":
             if mensaje == "PERFECTO":
