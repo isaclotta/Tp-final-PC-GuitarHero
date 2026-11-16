@@ -166,7 +166,14 @@ class Interfaz: #organizo la pantalla mediante class
         self.dibujar_notas(ventana, notas)
         self.dibujar_botones(ventana, teclas)
         self.dibujar_panel(ventana, cancion, dificultad, puntaje, record, combo, energia, multiplicador, tiempo_restante)
-        
+
+        if dificultad == "FACIL":
+            self.cantidad_carriles = 3
+        elif dificultad == "MEDIO":
+            self.cantidad_carriles = 4
+        else:
+            self.cantidad_carriles = 5
+            
         if mensaje != "":
             if mensaje == "PERFECTO":
                 color_mensaje = VERDE
