@@ -1,7 +1,6 @@
 
 import pygame
 import wave
-
 from colores import cargar_fondo
 from menu import Menu
 from seleccion_dificultad import select_dificultad
@@ -184,7 +183,6 @@ def main() -> None:
             ventana.blit(texto, texto.get_rect(center=(600, 290)))
             ayuda = fuente.render( "ENTER: volver al menu",True, (255, 255, 255))
             ventana.blit(ayuda,ayuda.get_rect(center=(600, 350)))
-
         pygame.display.flip()
     detener_cancion()
     pygame.quit()
