@@ -6,7 +6,7 @@ from datetime import datetime
 class SistemaPuntuacion:
     """Administra el puntaje, el combo, el multiplicador, la energía y las estadísticas de una partida."""
 
-    # Constantes definidas
+    # Constantes definidas por la consigna
     PUNTOS_PERFECTO = 100
     PUNTOS_BIEN = 50
     PUNTOS_POR_SEGUNDO_LARGA = 100
@@ -24,7 +24,7 @@ class SistemaPuntuacion:
     def __init__(self, total_notas: int) -> None:
         """Inicializa los contadores de puntaje, energía y estadísticas de la partida."""
         self.total_notas = total_notas  # Cantidad de notas individuales (cada nota de un acorde cuenta como 1)
-        self.puntaje = 0.0  # Se acumula como float por los puntos continuos de notas largas y se redondea para mostrar
+        self.puntaje = 0.0  # Se acumula como float por los puntos continuos de notas largas y se redondea al mostrar
         self.combo = 0
         self.combo_maximo = 0
         self.energia = self.ENERGIA_INICIAL
@@ -41,7 +41,7 @@ class SistemaPuntuacion:
         return min(4, 1 + self.combo // 10)
 
     def cambio_energia(self, delta: float) -> None:
-        """Suma o resta energía mirando que nunca baje de 0 ni pase 100."""
+        """Suma o resta energía asegurando que nunca baje de 0 ni supere 100."""
         self.energia = max(self.ENERGIA_MIN, min(self.ENERGIA_MAX, self.energia + delta))
 
     def incrementar_combo(self) -> None:
@@ -80,7 +80,7 @@ class SistemaPuntuacion:
         """Registra una pulsación sin notas cerca, reinicia el combo y penaliza la energía."""
         self.notas_falsas += 1
         self.combo = 0
-        self._modificar_energia(self.ENERGIA_FALSA)
+        self.cambio_energia(self.ENERGIA_FALSA)
 
     def puntos_nota_larga(self, dt_segundos: float) -> None:
         """Suma 100 puntos por segundo (multiplicado por el multiplicador actual) mientras se mantiene una nota larga."""
@@ -91,16 +91,16 @@ class SistemaPuntuacion:
     def registrar_larga_completada(self) -> None:
         """Da la bonificación de energía (+2) y aumenta el contador al completar una nota larga."""
         self.largas_completadas += 1
-        self._modificar_energia(self.ENERGIA_LARGA_COMPLETADA)
+        self.cambio_energia(self.ENERGIA_LARGA_COMPLETADA)
 
     def derrotado(self) -> bool:
         """Devuelve True si la energía llegó a 0 (el público abuchea y termina la partida)."""
         return self.energia <= self.ENERGIA_MIN
 
     def calcular_precision(self) -> float:
-        """Calcula la precisión entre 0.0 y 1.0 usando esta fórmula: (perfectos + 0.5 * buenos) / total_notas."""
+        """Calcula la precisión entre 0.0 y 1.0 usando la fórmula: (perfectos + 0.5 * buenos) / total_notas."""
         if self.total_notas <= 0:
-            return 0.0 #no estoy seguro de si debería ser 0.0, pero tiene sentido
+            return 0.0
         return (self.perfectos + 0.5 * self.buenos) / self.total_notas
 
     def estrellas(self, ganada: bool) -> int:
@@ -139,7 +139,7 @@ class GestorPuntajes:
         if not os.path.isfile(self.ruta_csv):
             return 0
 
-        nombre_cancion = os.path.basename(ruta_cancion)  # Extrae solo el nombre del archivo (ejemplo: 'de_musica_ligera.wav')
+        nombre_cancion = os.path.basename(ruta_cancion)  # Extrae solo el nombre del archivo (ej: 'believer.wav')
         dificultad_norm = dificultad.strip().lower()
         record = 0
 
@@ -158,14 +158,21 @@ class GestorPuntajes:
                         continue  # Ignora filas corruptas si llegan a haber
         return record
 
+    def obtener_records_cancion(self, ruta_cancion: str) -> dict[str, int]:
+        """Devuelve un diccionario con los récords de las 4 dificultades en mayúsculas para select_dificultad."""
+        return {
+            dif: self.obtener_record(ruta_cancion, dif)
+            for dif in ("FACIL", "MEDIO", "DIFICIL", "EXPERTO")
+        }
+
     def guardar_partida(
         self, ruta_cancion: str, dificultad: str, puntaje: int, precision: float
     ) -> None:
         """Agrega una nueva línea en puntajes.csv para una partida terminada sin perder."""
         archivo_existe = os.path.isfile(self.ruta_csv)
         nombre_cancion = os.path.basename(ruta_cancion)
-        dificultad_norm = dificultad.strip().lower()
-        fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")  # Formato pedido de año-mes-día hora:minutos
+        dificultad_norm = dificultad.strip().lower()  # En CSV se guarda en minúsculas (facil, medio, dificil, experto)
+        fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")  # Formato pedido: año-mes-día hora:minutos
 
         with open(self.ruta_csv, mode="a", encoding="utf-8", newline="") as archivo:
             escritor = csv.writer(archivo)
