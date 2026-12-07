@@ -1,3 +1,5 @@
+# es la vista grafica, dibuja la perspectiva, barra de energia, y los botones
+
 import csv
 import os
 from datetime import datetime
@@ -37,8 +39,8 @@ class SistemaPuntuacion:
         self.largas_completadas = 0
 
     def obtener_multiplicador(self) -> int:
-        """Calcula el multiplicador según el combo (1x, 2x, 3x o 4x a partir de 30 notas seguidas)."""
-        return min(4, 1 + self.combo // 10)
+        """Calcula el multiplicador según el combo (1x, 2x, 3x o 4x a partir de 30 notas seguidas) y lo devuelve."""
+        return min(4, 1 + self.combo // 10) # hace una division entera y cada 10 aciertos el multiplicador sube 1 hasta llegar al max de 4
 
     def cambio_energia(self, delta: float) -> None:
         """Suma o resta energía asegurando que nunca baje de 0 ni supere 100."""
@@ -50,6 +52,7 @@ class SistemaPuntuacion:
         if self.combo > self.combo_maximo:
             self.combo_maximo = self.combo
 
+# NEXT: funciones que registran cada puntaje esecifico segun los segundos correctos para cada
     def registro_perfecto(self) -> int:
         """Registra un 'Perfecto', suma puntos con el multiplicador anterior y sube la energía."""
         multiplicador = self.obtener_multiplicador()  # Se usa el combo anterior a esta nota
@@ -76,7 +79,7 @@ class SistemaPuntuacion:
         self.combo = 0
         self.cambio_energia(self.ENERGIA_FALLADA)
 
-    def registrar_falsa(self) -> None:
+    def registrar_falsa(self) -> None: #este es malardo y lo sacaria si yo diseñas el juego
         """Registra una pulsación sin notas cerca, reinicia el combo y penaliza la energía."""
         self.notas_falsas += 1
         self.combo = 0
@@ -97,13 +100,13 @@ class SistemaPuntuacion:
         """Devuelve True si la energía llegó a 0 (el público abuchea y termina la partida)."""
         return self.energia <= self.ENERGIA_MIN
 
-    def calcular_precision(self) -> float:
+    def calcular_precision(self) -> float: # este es re exigente a mi nunca me dio bien jajajaja
         """Calcula la precisión entre 0.0 y 1.0 usando la fórmula: (perfectos + 0.5 * buenos) / total_notas."""
         if self.total_notas <= 0:
             return 0.0
         return (self.perfectos + 0.5 * self.buenos) / self.total_notas
 
-    def estrellas(self, ganada: bool) -> int:
+    def estrellas(self, ganada: bool) -> int: 
         """Devuelve la cantidad de estrellas (0 si perdió, o de 1 a 5 según el porcentaje de precisión)."""
         if not ganada:
             return 0
@@ -124,7 +127,7 @@ class SistemaPuntuacion:
         return round(self.puntaje)
 
 
-class GestorPuntajes:
+class GestorPuntajes: #no tiene representacion grafica, solo lee y escribe en el sistema de archivos
     """Gestiona la lectura, el cálculo de récords y el guardado de partidas en puntajes.csv."""
 
     ARCHIVO_CSV = "puntajes.csv"
@@ -172,7 +175,7 @@ class GestorPuntajes:
         archivo_existe = os.path.isfile(self.ruta_csv)
         nombre_cancion = os.path.basename(ruta_cancion)
         dificultad_norm = dificultad.strip().lower()  # En CSV se guarda en minúsculas (facil, medio, dificil, experto)
-        fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")  # Formato pedido: año-mes-día hora:minutos
+        fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M")  # En el registro pone el tiemnpo actual, en el formato pedido: año-mes-día hora:minutos
 
         with open(self.ruta_csv, mode="a", encoding="utf-8", newline="") as archivo:
             escritor = csv.writer(archivo)

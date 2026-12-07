@@ -1,3 +1,24 @@
+"""
+Sirve como sistema de caché de niveles: una canción solo se procesa con inteligencia 
+artificial la primera vez; a partir de la segunda jugada, el juego la lee 
+instantáneamente desde el archivo .txt en charts/
+
+argas tiempo carril duracion).
+paso_5(ruta_txt)
+Qué hace: Lee un archivo .txt y ejecuta validaciones defensivas para garantizar que no 
+tenga errores: verifica que no haya líneas vacías, que los encabezados vayan antes que 
+as notas, que las canciones sean .wav válidos y que las notas tengan tiempos positivos 
+y carriles del 0 al 4 ordenados cronológicamente. Si algo está mal, lanza un ValueError.
+cargar_o_generar(ruta_cancion) (Función orquestadora principal)
+Qué hace: Es el punto de entrada que usa el juego para administrar los niveles.
+Cómo funciona:
+Revisa si ya existe el archivo .txt guardado en la carpeta charts/.
+Si existe: Lo lee directamente con paso_5 y genera las dificultades.
+Si no existe: Invoca el análisis del audio (procesamiento.py), calcula los datos del 
+nivel Experto, genera los niveles Fácil, Medio y Difícil con dificultades.py, los 
+guarda en disco invocando a paso_4 y devuelve los datos listos para jugar.
+"""
+
 import os
 import math
 from decimal import Decimal

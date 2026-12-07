@@ -1,3 +1,19 @@
+"""
+Contenedor y Controlador Visual del Gameplay
+¿Qué hace?: Actúa como el controlador intermedia entre la lógica pura de jugabilidad.py 
+y el renderizador de interfaz.py.
+¿Cómo funciona?:
+Gestiona la cuenta regresiva inicial (3, 2, 1) antes de arrancar la música.
+Escucha la tecla ESC durante el juego para disparar el menú de pausa.
+Recibe el diccionario de datos enviado desde main.py y se lo pasa a la interfaz para que 
+dibuje las notas y la pista.
+Entradas / Salidas: Recibe los eventos de teclado y el estado actual de la partida. No 
+devuelve datos directos, modifica banderas de pausa/salida.
+Interacción: Coordina directamente las llamadas entre main.py, jugabilidad.py e 
+interfaz.py.
+💡 Clave para la defensa: Aísla el bucle gráfico de la partida y administra el estado 
+transitorio del 3, 2, 1.
+"""
 import pygame
 from colores import AMARILLO #muestro los numeros de la cuenta regresiva
 

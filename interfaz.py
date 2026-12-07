@@ -1,4 +1,6 @@
-import pygame
+# este archivo esta desacoplado de la lpgica, solo transforma listas de numeros en figurad geometricas y colores
+
+import pygame 
 # defino los colores, medio a ojo dependiendo del rgb, algunos colores los saque de la presentacion de pygame 
 FONDO_ARRIBA = (25, 10, 70)
 FONDO_ABAJO = (45, 10, 55)
@@ -18,10 +20,10 @@ ENERGIA_BORDE = (190, 190, 220) #color del borde de la barra de "energia"
 ENERGIA_FONDO = (60, 60, 90) # color de la barra cuando esta vacia 
 PERFECTO = (90, 220, 90) # color del texto cuando es "perfecto" la jugada del usuario, quiero que haga stand out 
 
-class Interfaz: #organizo la pantalla mediante class
+class Interfaz: #organizo la pantalla mediante class define la aleta de colores, y las cordenadas fijas del lienzo de cada carril (es por esto que despues cuando disminuis la dificultad, se quedan ahi fijos estaticos feuchos)
     """ dibuja la pista, las notas y la información de la partida."""
     def __init__(self):
-    
+        """ dibuja la pista, las notas y la información de la partida."""
         self.colores = [VERDE, ROJO, AMARILLO, AZUL, NARANJA] # Colores de los 5 carriles
         self.cantidad_carriles = 5
         # los fonts
@@ -54,21 +56,25 @@ class Interfaz: #organizo la pantalla mediante class
         """calcula el borde izquierdo de la pista a una altura dada."""
         proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
         return self.x_izq_arriba + (self.x_izq_abajo - self.x_izq_arriba) * proporcion # Cuando proporcion vale 0, devuelve 250, la posición superior. Cuando vale 1, devuelve 120, la posición inferior.
+    
     def x_derecho(self, y: float) -> float:
         """calcula el borde derecho de la pista a una altura dada."""
         proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
         return self.x_der_arriba + (self.x_der_abajo - self.x_der_arriba) * proporcion
+    
     def x_centro_carril(self, carril: int, y: float) -> float:
         """calcula el centro de uno de los cinco carriles, nos ayuda a que queden centradas las notas y los botones"""
         x_izq = self.x_izquierdo(y)
         x_der = self.x_derecho(y)
         ancho_carril = (x_der - x_izq) / 5 # cuanto mide el carril 
         return x_izq + ancho_carril * (carril + 0.5) # el 0.5 nos lleva a la mitad del carril 
+    
     def dibujar_fondo(self, ventana) -> None:
         """Dibuja la imagen de fondo del videojuego."""
         ventana.blit(self.fondo, (0, 0)) #asi tenemos la imagen como fondo 
+    
     def dibujar_pista(self, ventana) -> None:
-        """crear la pista y su perspectiva, la linea de golpe, etc."""
+        """crear la pista y su perspectiva, la linea de golpe, las divisoones verticales que separan los cariles, etc."""
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_izq_arriba, self.y_arriba), (self.x_izq_abajo, self.y_abajo), 3) #el borde izquierdo
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_der_arriba, self.y_arriba), (self.x_der_abajo, self.y_abajo), 3) #el borde derecho
         pygame.draw.line(ventana, LINEA_CARRIL, (self.x_izq_arriba, self.y_arriba), (self.x_der_arriba, self.y_arriba), 3) #borde superior 
@@ -80,6 +86,7 @@ class Interfaz: #organizo la pantalla mediante class
         # el momento que la nota llega a los botones
         pygame.draw.line(ventana, BLANCO,(int(self.x_izquierdo(self.y_golpe)), self.y_golpe),(int(self.x_derecho(self.y_golpe)), self.y_golpe), 3)
         #ahora armo los botones. 
+    
     def dibujar_botones(self, ventana, teclas: list) -> None: 
         """Dibuja los botones A-S-D-F-G y marca los que están apretados."""
         letras = ["A", "S", "D", "F", "G"] #las teclas de cada boton 
@@ -93,16 +100,29 @@ class Interfaz: #organizo la pantalla mediante class
                 pygame.draw.circle(ventana, BLANCO, centro, 30, 3)
             letra = self.fuente_chica.render(letras[i], True, BLANCO) #render convierte el texto en una imagen
             ventana.blit(letra, letra.get_rect(center=(x, self.y_golpe + 45))) #el +45 es para colocar la letra abajo del boton 
-    def dibujar_notas(self, ventana, notas: list) -> None:
+    
+    def dibujar_notas(self, ventana, notas: list) -> None: # ACA ES DONDE FALLABAN LAS NOTAS LARGAS PORQUE NO LAS DIBUJABA
         """Dibuja las notas recibidas, sin decidir si fueron acertadas."""
-        for carril, y in notas:
-            if 0 <= carril < 5 and self.y_arriba <= y <= self.y_abajo: #comprobamos que la nota se puede dibujar 
-                x = int(self.x_centro_carril(carril, y)) #posicion horizontal de nota, asi queda centrada
-                proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
-                radio = int(10 + 14 * proporcion) 
-                # calcula cuánto avanzó la nota desde la parte superior hasta la inferior de la pista, y calcula su radio.
-                pygame.draw.circle(ventana, self.colores[carril], (x, int(y)), radio)
-                pygame.draw.circle(ventana, BLANCO, (x, int(y)), radio, 2) #para resaltar 
+        for carril, y , y_fin in notas: # si lo arreglo deberia ser for carril, y, y_fin in notas (tupla de 3 elementos)
+            if 0 <= carril < 5: # borré lo siguiente: and self.y_arriba <= y <= self.y_abajo: 
+                #comprobamos que la nota se puede dibujar 
+                color = self.colores[carril]
+                if y_fin < y: # agrego el dibujo de la cola antes de que se dibujen los circulos pra que la cola quede por atras
+                    y_a = min(self.y_abajo, max(self.y_arriba, y))
+                    y_b = min(self.y_abajo, max(self.y_arriba, y_fin))
+                    if y_a > y_b:
+                        x_inicio = int(self.x_centro_carril(carril, y_a))
+                        x_fin = int(self.x_centro_carril(carril, y_b))
+                        pygame.draw.line(ventana, color, (x_inicio, int(y_a)), (x_fin, int(y_b)), 14)
+                        pygame.draw.line(ventana, BLANCO, (x_inicio, int(y_a)), (x_fin, int(y_b)), 4)
+                if self.y_arriba <= y <= self.y_abajo:
+                    x = int(self.x_centro_carril(carril, y)) #posicion horizontal de nota, asi queda centrada
+                    proporcion = (y - self.y_arriba) / (self.y_abajo - self.y_arriba)
+                    radio = int(10 + 14 * proporcion) 
+                    # calcula cuánto avanzó la nota desde la parte superior hasta la inferior de la pista, y calcula su radio.
+                    pygame.draw.circle(ventana, self.colores[carril], (x, int(y)), radio)
+                    pygame.draw.circle(ventana, BLANCO, (x, int(y)), radio, 2) #para resaltar 
+             
     def dibujar_panel(self, ventana, cancion: str, dificultad: str, puntaje: int, record: int, combo: int, energia: float, multiplicador: int, tiempo_restante: str) -> None:
         """Muestra la canción, dificultad, puntaje, récord, combo, energía y tiempo."""
         pygame.draw.rect(ventana, PANEL,(self.panel_x, self.panel_y, self.panel_ancho, self.panel_alto))
@@ -156,7 +176,7 @@ class Interfaz: #organizo la pantalla mediante class
         texto = self.fuente_media.render(f"tiempo restante : {tiempo_restante}", True, BLANCO)
         ventana.blit(texto, texto.get_rect(center=(self.panel_x + 145, 560)))
 
-    # junto todos los dibujos en una sola funcion 
+    # junto todos los dibujos en una sola funcion, el mini-main de este archivo
     def dibujar(self, ventana, notas: list, puntaje: int, combo: int, multiplicador: int, teclas: list, energia: float, cancion: str, dificultad: str, record: int,
                 tiempo_restante: str, mensaje: str = "") -> None:
         """Dibuja todos los elementos visuales de la partida con los datos recibidos"""

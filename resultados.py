@@ -1,3 +1,19 @@
+"""
+Pantalla de Resumen Final y Estadísticas
+¿Qué hace?: Dibuja el reporte detallado al terminar una canción o al perder por falta 
+de energía.
+¿Cómo funciona?:
+Recibe un diccionario completo con las estadísticas calculadas en puntuacion.py.
+Renderiza en pantalla: Puntaje final, Precisión en %, Estrellas obtenidas (0 a 5), 
+Perfectos, Buenas, Falladas, Notas falsas, Notas largas completadas/totales y Combo 
+máximo.
+Si el puntaje superó el récord anterior, dibuja el aviso centrado "¡NUEVO RÉCORD!".
+Entradas / Salidas: Recibe el diccionario resultados_finales. 
+Devuelve self.volver = True al presionar ENTER o ESC.
+Interacción: Invocada por main.py inmediatamente después de que finaliza una partida.
+💡 Clave para la defensa: Es una pantalla de solo lectura que cumple con la entrega de 
+todas las métricas de rendimiento exigidas.
+"""
 import pygame
 from colores import BLANCO, AMARILLO, VIOLETA, PANEL, GRIS
 

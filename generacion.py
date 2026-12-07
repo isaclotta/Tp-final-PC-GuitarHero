@@ -1,3 +1,14 @@
+"""
+Pantalla de Carga (Marquesina)
+¿Qué hace?: Muestra una pantalla de espera mientras la IA genera el nivel por 
+primera vez.
+¿Cómo funciona?: Dibuja una marquesina violeta en el centro de la ventana con el 
+texto "Generando el nivel...".
+Entradas / Salidas: Recibe el lienzo de Pygame ventana y la imagen de fondo.
+Interacción: Invocada desde main.py justo antes de llamar a cargar_o_generar().
+💡 Clave para la defensa: Evita que el programa parezca colgado o congelado durante 
+el análisis computacional pesado del .wav.
+"""
 import pygame
 from colores import BLANCO, VIOLETA, PANEL, GRIS
 

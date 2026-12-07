@@ -1,3 +1,19 @@
+"""
+El Conector con la Inteligencia Artificial (Autochart)
+¿Qué hace?: Es el puente entre el analizador de audio (autochart) y el motor del 
+juego. Toma el archivo de audio .wav y genera la estructura de notas cruda en nivel 
+Experto.
+¿Cómo funciona?:
+paso_1: Invoca a autochart.api.generar() para obtener la predicción musical de la IA.
+paso_2 y paso_3: Limpian los datos rítmicos y convierten las predicciones en tuplas 
+ordenadas (tiempo, carril, duracion) redondeadas a 3 decimales.
+proceso_cancion: Función principal que coordina todo el flujo.
+Entradas / Salidas: Recibe la ruta del .wav. Devuelve la tupla (beats, notas_experto).
+Interacción: Se ejecuta únicamente cuando archivos.py detecta que la canción no tiene 
+un chart .txt previamente guardado.
+💡 Clave para la defensa: Aísla la complejidad de la red neuronal transformando tokens 
+rítmicos complejos en estructuras de datos simples de Python.
+"""
 import autochart
 from pathlib import Path
 

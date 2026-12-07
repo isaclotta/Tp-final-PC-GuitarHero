@@ -1,4 +1,18 @@
 # esta pantalla es para elegir dificultad y mostrar records
+"""
+Elección de Nivel y Consulta de Récords
+¿Qué hace?: Presenta las cuatro dificultades (FACIL, MEDIO, DIFICIL, EXPERTO) y muestra 
+el puntaje récord del usuario para la canción elegida en cada una.
+¿Cómo funciona?:
+Muestra una lista vertical navegable con las flechas ARRIBA/ABAJO.
+Consulta el diccionario records traído del GestorPuntajes para renderizar el récord 
+actual junto a cada dificultad.
+Entradas / Salidas: Recibe la canción seleccionada y el diccionario de récords. 
+Devuelve self.dificultad_elegida o activa self.volver = True si se presiona ESC.
+Interacción: Conecta el menú principal con el generador de niveles de archivos.py.
+💡 Clave para la defensa: Permite al usuario conocer sus récords guardados en el CSV 
+antes de iniciar una partida.
+"""
 import pygame 
 from colores import BLANCO, AMARILLO, VIOLETA, PANEL, GRIS
 import os 

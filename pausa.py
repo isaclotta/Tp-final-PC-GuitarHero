@@ -1,4 +1,17 @@
 # para la pantalla de pausa 
+"""
+Menú Emergente de Pausa
+¿Qué hace?: Superpone un menú modal durante el juego para congelar la partida o 
+abandonarla.
+¿Cómo funciona?:
+Presenta dos opciones: "CONTINUAR" y "VOLVER AL MENU".
+Permite cambiar de opción con flechas ARRIBA/ABAJO y confirmar con ENTER o ESC.
+Entradas / Salidas: Recibe eventos. Devuelve la acción seleccionada en self.accion.
+Interacción: main.py detiene temporalmente el cronómetro de jugabilidad.py y la música 
+de sonido.py mientras esta pantalla está activa.
+💡 Clave para la defensa: Garantiza que el tiempo de pausa no desincronice el audio de 
+la llegada de las notas al reanudar.
+"""
 import pygame
 from colores import BLANCO, AMARILLO, VIOLETA, PANEL, GRIS
 

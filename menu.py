@@ -1,3 +1,19 @@
+"""
+Selector de Canciones y Géneros Musicales
+¿Qué hace?: Administra la pantalla principal donde el usuario explora las canciones 
+disponibles organizadas por género.
+¿Cómo funciona?:
+buscar_canciones(): Inspecciona la carpeta canciones/. Si encuentra subcarpetas las 
+trata como géneros; si encuentra archivos .wav sueltos los agrupa bajo "Sin género".
+manejar_evento(): Flechas IZQ/DER cambian de género; ARRIBA/ABAJO cambian de canción; 
+ENTER confirma la elección.
+dibujar(): Renderiza la lista recortando a 3 canciones arriba y abajo de la seleccionada.
+Entradas / Salidas: Recibe eventos de Pygame y el fondo. Devuelve la canción elegida en 
+self.cancion_elegida.
+Interacción: Es la primera pantalla interactiva que invoca main.py.
+💡 Clave para la defensa: Organiza dinámicamente el catálogo de canciones sin requerir 
+listas hardcodeadas en el código.
+"""
 import os
 import pygame
 from colores import BLANCO, AMARILLO, VIOLETA, PANEL, GRIS
@@ -82,8 +98,12 @@ class Menu:
                         color = BLANCO
                     else:
                         color = GRIS
-                texto = self.fuente_media.render(nombre, True, color)
-                ventana.blit(texto, texto.get_rect(center=(600, y)))
+                    """ EN EL CODIGO QUE ENTREGAMOS, ESTAS SIGUIENTES DOS LINEAS UEDARON FUERA DEL 
+                    IF Y HACEN MUCHO LIO!!! render y blit estan mal alineadas, como despues de la 
+                    tercera no puede definir nombre, color, y Y, se rompe el codigo, se soluciona
+                    con meter estas dos lineas adentro del if"""
+                    texto = self.fuente_media.render(nombre, True, color) 
+                    ventana.blit(texto, texto.get_rect(center=(600, y)))
 
         ayuda = self.fuente_chica.render("ARRIBA/ABAJO: canción   IZQUIERDA/DERECHA: género   ENTER: elegir", True, BLANCO)
         ventana.blit(ayuda, ayuda.get_rect(center=(600, 550)))

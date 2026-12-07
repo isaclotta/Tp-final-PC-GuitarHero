@@ -1,3 +1,8 @@
+# idea general:
+# las notas que caen en tiempos fuertes del compas (los beats principales)
+# son mas importantes que las notas a destiempo
+# al bajar la dficultad, se prioriza esos mas cercano a los beats
+
 MILISEGUNDOS_POR_SEGUNDO = 1000
 CANTIDAD_CARRILES_EXPERTO = 5
 
@@ -9,7 +14,7 @@ TABLA_IMPORTANCIA = [
     (1, [(1, 2)]),
     (2, [(1, 3), (2, 3)]),
     (3, [(1, 4), (3, 4)]),
-]
+] # esto define la jerarquia
 IMPORTANCIA_MAXIMA = 4
 
 
@@ -69,6 +74,7 @@ PARAMETROS = {
 def a_milisegundos(segundos):
     """
     Convierte un tiempo no negativo en segundos a milisegundos enteros.
+    para evitar la impresicion de las computadoras al sumar numeros float
     """
     return int((segundos * MILISEGUNDOS_POR_SEGUNDO + 0.5) // 1)
 
@@ -128,7 +134,7 @@ def convertir_beats(beats):
     return beats_ms
 
 
-def convertir_notas(notas):
+def convertir_notas(notas): # usa la funcion a milisegundos
     """Devuelve una lista nueva de tuplas (tiempo_ms, carril, duracion_ms)."""
     notas_ms = []
     for tiempo, carril, duracion in notas:
@@ -328,7 +334,7 @@ def respeta_separacion(golpes, aceptados, posicion, S):
     return True
 
 
-def filtrar_separacion(golpes, S):
+def filtrar_separacion(golpes, S): # elimina las notas muy juntas
     """Paso 1: deja solo golpes separados por al menos S x d - 0.01 s.
 
     Recorre los golpes por importancia (y, a igual importancia, por tiempo)
@@ -532,7 +538,7 @@ def elegir_traduccion(golpes_experto, traducciones):
     return mejor
 
 
-def traducir_carriles(carriles, traduccion):
+def traducir_carriles(carriles, traduccion): # la reduccion de los carriles como tal
     """
     Traduce los carriles originales del experto de un golpe.
 
@@ -647,7 +653,7 @@ def generar_nivel(golpes_anteriores, golpes_experto, parametros):
     return seleccion, notas
 
 
-def generar_dificultades(beats, notas_experto):
+def generar_dificultades(beats, notas_experto): # minimain del archivo
     """Genera los niveles difícil, medio y fácil a partir del experto.
 
     Entrada:

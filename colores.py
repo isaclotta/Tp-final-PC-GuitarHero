@@ -1,3 +1,17 @@
+"""
+Configuración Global de Colores y Fondos
+¿Qué hace?: Almacena las constantes de la paleta cromática del juego (RGB) y 
+la carga de imágenes globales.
+¿Cómo funciona?:
+Declara tuplas RGB como VERDE, ROJO, AMARILLO, AZUL, NARANJA, BLANCO, PANEL, 
+VIOLETA, etc.
+Define cargar_fondo(), que lee y escala imagenes/fondo.jpg al tamaño estándar 
+de la pantalla (1200x650).
+Entradas / Salidas: Devuelve constantes y la superficie de la imagen de fondo.
+Interacción: Es importado por todos los módulos visuales del proyecto.
+💡 Clave para la defensa: Garantiza la consistencia estética del diseño en 
+todas las pantallas sin duplicar códigos RGB.
+"""
 import pygame
 
 BLANCO = (255, 255, 255)

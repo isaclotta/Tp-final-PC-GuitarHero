@@ -1,13 +1,16 @@
+"""
+es logica: tiempos, deteccion de aciertos, sincronizacion
+"""
 import pygame
 from puntuacion import SistemaPuntuacion, GestorPuntajes
 
 
-class NotaEnJuego:
+class NotaEnJuego: # es el modelo de datos para cada nota en pantalla
     """Representa una nota individual en un solo carril durante la partida."""
 
-    def __init__(self, tiempo: float, carril: int, duracion: float = 0.0) -> None:
+    def __init__(self, tiempo: float, carril: int, duracion: float = 0.0) -> None: # guarda la informacion basica de la nota
         """Crea la nota con su instante objetivo, su carril (0 a 4) y su duración en segundos."""
-        self.tiempo = float(tiempo)          # Instante exacto en que llega a la línea de golpe (segundos)
+        self.tiempo = float(tiempo)          # Instante exacto en que llega a la línea de golpe (segundos) y tiene que tocarse
         self.carril = int(carril)            # Carril del 0 al 4 (Verde, Rojo, Amarillo, Azul, Naranja)
         self.duracion = float(duracion)      # 0.0 si es corta; > 0.0 si es nota larga
         self.tiempo_fin = self.tiempo + self.duracion
@@ -56,7 +59,7 @@ class Juego:
         dificultad: str,
         notas_nivel: list,
         duracion_cancion: float = 0.0,
-    ) -> None:
+    ) -> None: # recibe los datos de una cancion y crea la lista de notas, conecta con el sistema puntuacion y prepara los relojes internos
         """
         Inicializa una partida nueva.
         - ruta_cancion: ruta al archivo .wav (ej. 'canciones/Rock/believer.wav')
@@ -112,7 +115,7 @@ class Juego:
         # Orden cronológico para optimizar búsquedas y detección de fallos
         self.notas.sort(key=lambda n: n.tiempo)
         for carril in range(5):
-            self.notas_por_carril[carril].sort(key=lambda n: n.tiempo)
+            self.notas_por_carril[carril].sort(key=lambda n: n.tiempo) # ordena por carril, hace que las busquedas sean rapidas y no recorra notas de otros carriles
 
     def tiempo_actual(self) -> float:
         """Calcula el tiempo exacto de la canción en segundos descontando la cuenta regresiva y las pausas."""
@@ -121,26 +124,26 @@ class Juego:
         return (transcurrido_ms / 1000.0) - self.CUENTA_REGRESIVA
 
     def pausar(self) -> None:
-        """Pausa el reloj de la partida y registra el instante de pausa para no desincronizar las notas."""
+        """Pausa el reloj de la partida y registra el instante de pausa para no desincronizar las notas.""" # para que las notas no se dessincronizen con la cancion cuano vuelva a jugar
         if self.estado in (self.ESTADO_CUENTA_REGRESIVA, self.ESTADO_JUGANDO):
             self.estado_previo_pausa = self.estado
             self.estado = self.ESTADO_PAUSADO
             self.inicio_pausa_ms = pygame.time.get_ticks()
 
     def reanudar(self) -> None:
-        """Reanuda el reloj sumando la duración de la pausa al tiempo pausado acumulado."""
+        """Reanuda el reloj sumando la duración de la pausa al tiempo pausado acumulado.""" #para que las notas no se dessincronizen con la cancion cuano vuelva a jugar
         if self.estado == self.ESTADO_PAUSADO and self.inicio_pausa_ms is not None:
             duracion_pausa_ms = pygame.time.get_ticks() - self.inicio_pausa_ms
             self.tiempo_pausado_acumulado_ms += duracion_pausa_ms
             self.inicio_pausa_ms = None
             self.estado = self.estado_previo_pausa
 
-    def manejar_evento(self, evento: pygame.event.Event) -> None:
+    def manejar_evento(self, evento: pygame.event.Event) -> None: # registra cuando apretas o levantas el dedo de una tecla
         """Procesa las pulsaciones y liberaciones de las teclas A, S, D, F y G durante la partida."""
         if self.estado not in (self.ESTADO_CUENTA_REGRESIVA, self.ESTADO_JUGANDO):
             return
 
-        if evento.type == pygame.KEYDOWN:
+        if evento.type == pygame.KEYDOWN: # aprieto
             if evento.key in self.TECLAS_CARRIL:
                 carril = self.TECLAS_CARRIL[evento.key]
                 self.teclas_presionadas[carril] = True
@@ -148,13 +151,13 @@ class Juego:
                 if self.estado == self.ESTADO_JUGANDO or self.tiempo_cancion >= -self.VENTANA_BIEN:
                     self.evaluar_pulsacion(carril)
 
-        elif evento.type == pygame.KEYUP:
+        elif evento.type == pygame.KEYUP: #levanto el dedo
             if evento.key in self.TECLAS_CARRIL:
                 carril = self.TECLAS_CARRIL[evento.key]
                 self.teclas_presionadas[carril] = False
                 self.evaluar_liberacion_tecla(carril)
 
-    def evaluar_pulsacion(self, carril: int) -> None:
+    def evaluar_pulsacion(self, carril: int) -> None: # se ejecuta cuando se presiona la tecla
         """Busca la nota pendiente más cercana en el carril y determina si es Perfecto, Bien o Nota falsa."""
         nota_mas_cercana = None
         menor_diferencia = float("inf")
@@ -208,7 +211,7 @@ class Juego:
                     nota.completada = False
                     self.ultimo_mensaje = "NOTA LARGA CORTADA"
 
-    def actualizar(self, musica_reproduciendo: bool = True) -> dict:
+    def actualizar(self, musica_reproduciendo: bool = True) -> dict: # es lo que llamamos en main 60 veces por segundo, avanza el tiempo interno de la cancion, avisa al main cuando empezar, si el jugador fallo una nota por no llegar a tocarla, si sostenes una nota larga suma puntos, revisa si perdiste por llegar al 0 de la energia, o si la cancion termino
         """
         Actualiza el estado de la partida en cada fotograma según el tiempo real transcurrido.
         Devuelve un diccionario indicando si debe iniciarse la música en ese instante.
@@ -280,8 +283,8 @@ class Juego:
 
         return eventos_motor
 
-    def finalizar_partida(self, ganada: bool) -> None:
-        """Cierra la partida, calcula las estadísticas finales y guarda el puntaje si no se perdió."""
+    def finalizar_partida(self, ganada: bool) -> None: # invoca al GestorPuntajes
+        """Cierra la partida, calcula las estadísticas finales y guarda el puntaje en puntajes.csv si no se perdió."""
         self.estado = self.ESTADO_TERMINADO
         self.ganada = ganada
 
@@ -290,7 +293,7 @@ class Juego:
         estrellas = self.puntuacion.estrellas(ganada)
         nuevo_record = ganada and (puntaje_final > self.record_anterior)
 
-        if ganada:
+        if ganada: # arma la data
             self.gestor_puntajes.guardar_partida(
                 ruta_cancion=self.ruta_cancion,
                 dificultad=self.dificultad,
@@ -313,9 +316,9 @@ class Juego:
             "combo_maximo": self.puntuacion.combo_maximo,
             "nuevo_record": nuevo_record,
             "record_anterior": self.record_anterior,
-        }
+        } # guarda la data
 
-    def obtener_notas_visibles(self, interfaz) -> list[tuple]:
+    def obtener_notas_visibles(self, interfaz) -> list[tuple]: # esto es lo que hace que falle las notas largas!!! solamente devuelve la posicion inicial de las notas, entonces no sabe donde terminarla aunque tenga un final calculado
         """
         Calcula la posición vertical 'y' de cada nota visible según el tiempo transcurrido
         y devuelve la lista de tuplas (carril, y) en el formato que espera Interfaz.
@@ -330,8 +333,15 @@ class Juego:
 
             progreso = 1.0 - (nota.tiempo - self.tiempo_cancion) / self.TIEMPO_CAIDA
             y = interfaz.y_arriba + progreso * (interfaz.y_golpe - interfaz.y_arriba)
-
+             # LO QUE TENGO QUE AGREGAR SI QUIERO QUE VEA LAS NOTAS LARGAS:
+            if nota.es_larga():
+                progreso_fin = 1.0 - (nota.tiempo_fin - self.tiempo_cancion) / self.TIEMPO_CAIDA
+                y_fin = interfaz.y_arriba + progreso_fin * (interfaz.y_golpe - interfaz.y_arriba)
+            else:
+                y_fin = y  # Si es corta, la cola coincide con la cabeza"""
             if interfaz.y_arriba <= y <= interfaz.y_abajo:
-                visibles.append((nota.carril, y))
-
-        return visibles
+                # con lo que gregue arriba, aca tendria que meter que:
+                visibles.append((nota.carril, y, y_fin))
+                # en lugar de visibles.append((nota.carril, y))
+            
+        return visibles 
